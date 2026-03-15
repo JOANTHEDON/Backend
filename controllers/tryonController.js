@@ -48,6 +48,7 @@ exports.analyzeImage = async (req, res) => {
             });
         }
 
+        const { category } = req.body;
         console.log(`Analyzing image for category: ${category} (Path: ${req.file.path})`);
         const img = await canvas.loadImage(req.file.path);
         console.log(`Image loaded: ${img.width}x${img.height}`);
@@ -67,22 +68,31 @@ exports.analyzeImage = async (req, res) => {
         console.log('Face detected successfully.');
 
         const landmarks = detections.landmarks;
-        const category = req.body.category || 'Necklaces';
         
         let position = { x: 150, y: 200 };
         
         if (category === 'Necklaces') {
-            // Lower chin point
-            const chin = landmarks.getJawOutline()[8]; 
-            position = { x: chin.x, y: chin.y + 20 };
+            // Point 8 is the bottom center of the jaw (chin)
+            // We shift further down to the neck area
+            const jaw = landmarks.getJawOutline();
+            const chin = jaw[8]; 
+            position = { x: chin.x, y: chin.y + (jaw[16].y - jaw[8].y) * 0.2 + 20 };
         } else if (category === 'Earrings') {
-            // Left earlobe area
-            const leftEar = landmarks.getJawOutline()[0];
-            position = { x: leftEar.x - 10, y: leftEar.y + 10 };
+            const jaw = landmarks.getJawOutline();
+            const leftEar = jaw[0];
+            const rightEar = jaw[16];
+            // Return left ear as primary for now, but we can send both
+            position = { 
+                x: leftEar.x, 
+                y: leftEar.y,
+                leftEar: { x: leftEar.x, y: leftEar.y },
+                rightEar: { x: rightEar.x, y: rightEar.y }
+            };
         } else if (category === 'Rings') {
-            // Placeholder for hands: Middle of image width, bottom half
-            position = { x: img.width * 0.5, y: img.height * 0.7 };
-        } else if (category === 'Bangles' || category === 'Bracelets') {
+            // Placeholder for hands: Bottom right corner for web mostly, so users see it's separate from face
+            position = { x: img.width * 0.8, y: img.height * 0.8 };
+        }
+ else if (category === 'Bangles' || category === 'Bracelets') {
             // Placeholder for wrist: Middle of image
             position = { x: img.width * 0.3, y: img.height * 0.6 };
         }

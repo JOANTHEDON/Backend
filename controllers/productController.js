@@ -37,7 +37,7 @@ const getProductById = async (req, res) => {
 // @access  Private/Admin
 const createProduct = async (req, res) => {
     try {
-        const { name, price, description, images, category, stock, material, weight, tryOnImage } = req.body;
+        const { name, price, description, images, category, stock, material, weight, tryOnImage, tryOnImageLeft, tryOnImageRight } = req.body;
 
         const product = new Product({
             name: name || 'Sample name',
@@ -49,7 +49,9 @@ const createProduct = async (req, res) => {
             description: description || 'Sample description',
             material,
             weight,
-            tryOnImage
+            tryOnImage,
+            tryOnImageLeft,
+            tryOnImageRight
         });
 
         const createdProduct = await product.save();
@@ -73,7 +75,9 @@ const updateProduct = async (req, res) => {
             stock,
             material,
             weight,
-            tryOnImage
+            tryOnImage,
+            tryOnImageLeft,
+            tryOnImageRight
         } = req.body;
 
         const product = await Product.findById(req.params.id);
@@ -85,11 +89,26 @@ const updateProduct = async (req, res) => {
             product.images = images || product.images;
             product.category = category || product.category;
             product.stock = stock || product.stock;
-            product.material = material || product.material;
-            product.weight = weight || product.weight;
-            product.tryOnImage = tryOnImage || product.tryOnImage;
+            product.material = material !== undefined ? material : product.material;
+            product.weight = weight !== undefined ? weight : product.weight;
+            
+            product.tryOnImage = tryOnImage !== undefined ? tryOnImage : product.tryOnImage;
+            product.tryOnImageLeft = tryOnImageLeft !== undefined ? tryOnImageLeft : product.tryOnImageLeft;
+            product.tryOnImageRight = tryOnImageRight !== undefined ? tryOnImageRight : product.tryOnImageRight;
+
+            console.log('--- Updating Product ---');
+            console.log('ID:', product._id);
+            console.log('tryOnImage:', product.tryOnImage);
+            console.log('tryOnImageLeft:', product.tryOnImageLeft);
+            console.log('tryOnImageRight:', product.tryOnImageRight);
+            console.log('------------------------');
 
             const updatedProduct = await product.save();
+            console.log('--- Save Confirmed ---');
+            console.log('Saved Product Name:', updatedProduct.name);
+            console.log('Saved tryOnImageLeft:', updatedProduct.tryOnImageLeft);
+            console.log('Saved tryOnImageRight:', updatedProduct.tryOnImageRight);
+            console.log('----------------------');
             res.json(updatedProduct);
         } else {
             res.status(404).json({ message: 'Product not found' });

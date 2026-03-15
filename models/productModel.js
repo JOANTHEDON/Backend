@@ -49,6 +49,12 @@ const productSchema = new mongoose.Schema(
         tryOnImage: {
             type: String,
         },
+        tryOnImageLeft: {
+            type: String,
+        },
+        tryOnImageRight: {
+            type: String,
+        },
     },
     {
         timestamps: true,
